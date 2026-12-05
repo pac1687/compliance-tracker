@@ -114,9 +114,9 @@ CREATE INDEX idx_compliance_records_expiration ON compliance_records(expiration_
 ## Getting Started
 
 ### Prerequisites
-- Node.js 20.x or higher
+- Node.js 20.9 or higher (required by Next.js 16)
 - npm 10.x or higher
-- A PostgreSQL database instance (recommended: free serverless tier from [Neon](https://neon.tech))
+- Optional: a PostgreSQL database (recommended: free serverless tier from [Neon](https://neon.tech)). Without one, the app runs on an in-memory demo store.
 
 ### 1. Clone the repository
 ```bash
@@ -129,15 +129,22 @@ cd compliance-tracker
 npm install
 ```
 
-### 3. Configure environment variables
-Create a `.env.local` file in the project root:
+### 3. Configure environment variables (optional)
+Copy the example file and set your connection string:
+```bash
+cp .env.example .env.local
+```
 ```env
 DATABASE_URL="postgres://user:password@ep-xyz-pooler.region.neon.tech/neondb?sslmode=require"
 ```
 *(Make sure to use the **pooled** connection string with the `-pooler` hostname for serverless compatibility).*
 
-### 4. Run database migrations and seed data
-Execute the SQL statements from the [Database Schema](#database-schema) section or run the seed query in your Neon SQL console.
+Skip this step to run on the in-memory demo store, which resets when the server restarts.
+
+### 4. Database schema and seed data (automatic)
+No manual migration step is needed. On the first data read, the app creates the `compliance_records` table and indexes and seeds 7 demo records if the table is empty (see `ensureDatabaseSchema()` in `lib/db.ts`). The [Database Schema](#database-schema) SQL is for reference only.
+
+> **Note:** The connection uses `ssl: 'require'`, so a local PostgreSQL server without SSL will not connect. The app logs the error and falls back to the in-memory store.
 
 ### 5. Start the development server
 ```bash
@@ -145,6 +152,8 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+For tests, linting, the dev container and other contributor setup, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ---
 

@@ -1,0 +1,14 @@
+# Keep secrets, host build output, and history out of the build context.
+.env*
+!.env.example
+*.pem
+node_modules
+.next
+out
+build
+coverage
+.vercel
+.git
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*

@@ -9,6 +9,19 @@ import {
   resetDemoData,
 } from '../app/actions.ts';
 
+// Safety guard: resetDemoData() TRUNCATEs compliance_records when a database is
+// configured. lib/db.ts has already loaded .env.local by this point (imports run
+// first), so this catches DATABASE_URL from the shell or from .env.local.
+if (process.env.DATABASE_URL && process.env.ALLOW_DB_RESET !== '1') {
+  console.error(
+    '❌ Refusing to run: DATABASE_URL is set (shell or .env.local).\n' +
+      '   These tests TRUNCATE compliance_records and re-seed it, deleting all existing data.\n' +
+      '   Unset DATABASE_URL to test against the in-memory store, or, for a disposable\n' +
+      '   database only, re-run with ALLOW_DB_RESET=1.'
+  );
+  process.exit(1);
+}
+
 console.log('🧪 Starting Phase 2 Unit & Server Action Tests...\n');
 
 // 1. Date math & Status computation test
